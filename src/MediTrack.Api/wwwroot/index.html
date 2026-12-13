@@ -164,11 +164,10 @@
         <span id="userRole" class="badge role"></span>
         <button class="btn danger" onclick="logout()">Sign Out</button>
       </div>
-      <button id="signInBtn" class="btn primary" onclick="openLogin()">Sign In</button>
     </div>
   </header>
 
-  <main>
+  <main id="appMain" class="hidden">
     <section class="kpis">
       <div class="kpi ok"><div class="label">Total Medicines</div><div class="val" id="kMedicines">-</div></div>
       <div class="kpi"><div class="label">Suppliers</div><div class="val" id="kSuppliers">-</div></div>
@@ -356,11 +355,11 @@
     </section>
   </main>
 
-  <!-- SIGN IN MODAL -->
-  <div id="loginModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeLogin()">
+  <!-- SIGN IN GATE (shown whenever signed out) -->
+  <div id="loginModal" class="modal-backdrop">
     <div class="modal">
       <h2>Sign In to MediTrack</h2>
-      <p>Authenticate against Supabase (<code>/api/auth/login</code>) as Administrator or Pharmacist.</p>
+      <p>Sign in with your Supabase account (<code>/api/auth/login</code>) to access the pharmacy dashboard.</p>
       <form class="stack" onsubmit="doLogin(event)">
         <label>Username<input id="loginUser" required placeholder="admin" /></label>
         <label>Password<input id="loginPass" type="password" required placeholder="••••••••" /></label>
@@ -369,7 +368,6 @@
           <button type="button" class="btn ghost" onclick="fillDemo('admin')">Use Admin Demo</button>
           <button type="button" class="btn ghost" onclick="fillDemo('pharmacist')">Use Pharmacist Demo</button>
         </div>
-        <button type="button" class="btn ghost" onclick="closeLogin()">Cancel</button>
       </form>
     </div>
   </div>
@@ -397,20 +395,31 @@
 
     function renderUser() {
       const chip = document.getElementById('userChip');
-      const btn = document.getElementById('signInBtn');
+      const main = document.getElementById('appMain');
+      const modal = document.getElementById('loginModal');
+      const supTab = document.querySelector('[data-tab="suppliers"]');
+      const addMedCard = document.querySelector('#tab-medicines .card');
       if (currentUser) {
+        const isAdmin = currentUser.role === 'Administrator';
         document.getElementById('userLabel').textContent = currentUser.username;
         document.getElementById('userRole').textContent = currentUser.role;
         chip.classList.remove('hidden');
-        btn.classList.add('hidden');
+        main.classList.remove('hidden');
+        modal.classList.add('hidden');
+        if (supTab) supTab.classList.toggle('hidden', !isAdmin);
+        if (addMedCard) addMedCard.classList.toggle('hidden', !isAdmin);
+        if (!isAdmin && document.querySelector('[data-tab="suppliers"]').classList.contains('active')) {
+          document.querySelector('[data-tab="overview"]').click();
+        }
       } else {
         chip.classList.add('hidden');
-        btn.classList.remove('hidden');
+        main.classList.add('hidden');
+        modal.classList.remove('hidden');
       }
     }
 
     function openLogin() { document.getElementById('loginModal').classList.remove('hidden'); }
-    function closeLogin() { document.getElementById('loginModal').classList.add('hidden'); }
+    function closeLogin() { if (currentUser) document.getElementById('loginModal').classList.add('hidden'); }
     function fillDemo(user) {
       document.getElementById('loginUser').value = user;
       document.getElementById('loginPass').value = 'MediTrackDemo123!';
@@ -425,7 +434,7 @@
         currentUser = res;
         localStorage.setItem('meditrack_user', JSON.stringify(res));
         renderUser();
-        closeLogin();
+        loadAll();
         toast(`Signed in as ${res.username} (${res.role})`);
       } catch {
         toast('Invalid username or password', true);
@@ -434,6 +443,8 @@
     function logout() {
       currentUser = null;
       localStorage.removeItem('meditrack_user');
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
       renderUser();
       toast('Signed out');
     }
@@ -496,12 +507,13 @@
             </tr>`).join('')
           : '<tr><td colspan="6" class="empty">No transactions yet.</td></tr>';
 
+        const isAdmin = currentUser && currentUser.role === 'Administrator';
         document.getElementById('medBody').innerHTML = meds.length
           ? meds.map(m => `<tr>
               <td>${esc(m.name)}</td><td>${esc(m.category)}</td><td>${esc(m.unitOfMeasure)}</td>
               <td>${m.totalQuantity}</td><td>${m.reorderLevel}</td>
               <td><span class="badge ${m.isLowStock ? 'danger' : 'ok'}">${m.isLowStock ? 'Low Stock' : 'In Stock'}</span></td>
-              <td><button class="btn danger" onclick="delMedicine(${m.id})">Delete</button></td>
+              <td>${isAdmin ? `<button class="btn danger" onclick="delMedicine(${m.id})">Delete</button>` : ''}</td>
             </tr>`).join('')
           : '<tr><td colspan="7" class="empty">No medicines yet.</td></tr>';
 
@@ -625,7 +637,7 @@
     }
 
     renderUser();
-    loadAll();
+    if (currentUser) loadAll();
   </script>
 </body>
 </html>
