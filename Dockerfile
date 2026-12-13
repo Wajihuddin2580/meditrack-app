@@ -25,6 +25,11 @@ ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_RUNNING_IN_CONTAINER=true \
     ASPNETCORE_ENVIRONMENT=Production
 
+# Patch OS packages (fixes HIGH/CRITICAL CVEs such as glibc CVE-2026-136270)
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # Run as the built-in non-root app user
 RUN mkdir -p /app && chown -R $APP_UID:$APP_UID /app
 USER $APP_UID
