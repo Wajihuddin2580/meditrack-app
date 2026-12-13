@@ -30,13 +30,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 28px;
+      padding: 16px 28px;
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 18, 32, 0.85);
+      background: rgba(11, 18, 32, 0.88);
       backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
       z-index: 10;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
@@ -71,66 +73,37 @@
     .kpi.warn .val { color: var(--warn); }
     .kpi.danger .val { color: var(--danger); }
     .kpi.ok .val { color: var(--accent); }
-    .tabs {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 18px;
-    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .tab {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 13px;
     }
-    .tab.active {
-      background: var(--accent-2);
-      color: #061826;
-      border-color: var(--accent-2);
-    }
+    .tab.active { background: var(--accent-2); color: #061826; border-color: var(--accent-2); }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 18px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 18px;
     }
     .card h2 { margin: 0 0 14px; font-size: 16px; }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
       align-items: end;
     }
     label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
     input, select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 13px;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 10px; font-size: 13px;
     }
     button.btn {
-      background: var(--accent);
-      color: #052110;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 13px;
+      background: var(--accent); color: #052110; border: none; border-radius: 8px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 13px;
     }
+    button.btn.primary { background: var(--accent-2); color: #061826; }
     button.btn.danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 12px; }
     button.btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
     .badge {
       display: inline-block; padding: 3px 9px; border-radius: 999px;
@@ -139,17 +112,36 @@
     .badge.ok { background: rgba(34,197,94,0.16); color: #4ade80; }
     .badge.warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
     .badge.danger { background: rgba(239,68,68,0.18); color: #f87171; }
-    .hidden { display: none; }
+    .badge.role { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+    .hidden { display: none !important; }
     .toast {
       position: fixed; right: 20px; bottom: 20px;
       background: var(--panel-2); border: 1px solid var(--accent);
       color: var(--text); padding: 12px 16px; border-radius: 10px;
-      font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); z-index: 50;
     }
     .toast.err { border-color: var(--danger); }
     .empty { color: var(--muted); padding: 18px 0; text-align: center; font-size: 13px; }
     .links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .links a { color: var(--accent-2); font-size: 12px; text-decoration: none; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 10, 20, 0.78);
+      display: grid; place-items: center; z-index: 40; padding: 16px;
+    }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 400px; padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .modal h2 { margin: 0 0 6px; font-size: 18px; }
+    .modal p { margin: 0 0 16px; font-size: 12px; color: var(--muted); }
+    .modal .stack { display: flex; flex-direction: column; gap: 12px; }
+    .quick-row { display: flex; gap: 8px; margin-top: 8px; }
+    .quick-row button { flex: 1; font-size: 12px; padding: 7px 10px; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -167,6 +159,12 @@
         <span id="dbDot" class="dot"></span>
         <span id="dbText">Checking DB...</span>
       </div>
+      <div id="userChip" class="user-chip hidden">
+        <span id="userLabel"></span>
+        <span id="userRole" class="badge role"></span>
+        <button class="btn danger" onclick="logout()">Sign Out</button>
+      </div>
+      <button id="signInBtn" class="btn primary" onclick="openLogin()">Sign In</button>
     </div>
   </header>
 
@@ -198,15 +196,67 @@
       </table>
     </section>
 
-    <!-- MEDICINES -->
+    <!-- MEDICINES (PREMADE DROPDOWNS — NO MANUAL TYPING) -->
     <section id="tab-medicines" class="hidden">
       <div class="card">
-        <h2>Add Medicine</h2>
+        <h2>Add Medicine (Select from Catalog)</h2>
         <form class="form-grid" onsubmit="addMedicine(event)">
-          <label>Name<input id="medName" required placeholder="Paracetamol 500mg" /></label>
-          <label>Category<input id="medCategory" required placeholder="Analgesic" /></label>
-          <label>Unit<input id="medUnit" required placeholder="Box" /></label>
-          <label>Reorder Level<input id="medReorder" type="number" min="0" value="20" required /></label>
+          <label>Medicine Name
+            <select id="medName" required onchange="autoFillMedicine()">
+              <option value="Paracetamol 500mg" data-cat="Analgesic" data-unit="Box">Paracetamol 500mg</option>
+              <option value="Amoxicillin 250mg" data-cat="Antibiotic" data-unit="Strip">Amoxicillin 250mg</option>
+              <option value="Ibuprofen 400mg" data-cat="Analgesic" data-unit="Box">Ibuprofen 400mg</option>
+              <option value="Omeprazole 20mg" data-cat="Gastrointestinal" data-unit="Capsule Pack">Omeprazole 20mg</option>
+              <option value="Cetirizine 10mg" data-cat="Antihistamine" data-unit="Strip">Cetirizine 10mg</option>
+              <option value="Insulin Glargine 100U/mL" data-cat="Diabetes" data-unit="Vial">Insulin Glargine 100U/mL</option>
+              <option value="Azithromycin 500mg" data-cat="Antibiotic" data-unit="Box">Azithromycin 500mg</option>
+              <option value="Metformin 500mg" data-cat="Diabetes" data-unit="Strip">Metformin 500mg</option>
+              <option value="Atorvastatin 20mg" data-cat="Cardiovascular" data-unit="Box">Atorvastatin 20mg</option>
+              <option value="Losartan 50mg" data-cat="Cardiovascular" data-unit="Strip">Losartan 50mg</option>
+              <option value="Salbutamol Inhaler 100mcg" data-cat="Respiratory" data-unit="Inhaler">Salbutamol Inhaler 100mcg</option>
+              <option value="Vitamin D3 2000IU" data-cat="Vitamin / Supplement" data-unit="Bottle">Vitamin D3 2000IU</option>
+              <option value="ORS Rehydration Salts" data-cat="Gastrointestinal" data-unit="Box">ORS Rehydration Salts</option>
+              <option value="Hydrocortisone Cream 1%" data-cat="Dermatology" data-unit="Tube">Hydrocortisone Cream 1%</option>
+            </select>
+          </label>
+          <label>Category
+            <select id="medCategory" required>
+              <option value="Analgesic">Analgesic</option>
+              <option value="Antibiotic">Antibiotic</option>
+              <option value="Antipyretic">Antipyretic</option>
+              <option value="Antihistamine">Antihistamine</option>
+              <option value="Gastrointestinal">Gastrointestinal</option>
+              <option value="Diabetes">Diabetes</option>
+              <option value="Cardiovascular">Cardiovascular</option>
+              <option value="Respiratory">Respiratory</option>
+              <option value="Vitamin / Supplement">Vitamin / Supplement</option>
+              <option value="Dermatology">Dermatology</option>
+            </select>
+          </label>
+          <label>Unit of Measure
+            <select id="medUnit" required>
+              <option value="Box">Box</option>
+              <option value="Strip">Strip</option>
+              <option value="Bottle">Bottle</option>
+              <option value="Vial">Vial</option>
+              <option value="Capsule Pack">Capsule Pack</option>
+              <option value="Syrup">Syrup</option>
+              <option value="Tube">Tube</option>
+              <option value="Inhaler">Inhaler</option>
+            </select>
+          </label>
+          <label>Reorder Level
+            <select id="medReorder" required>
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="25">25</option>
+              <option value="30" selected>30</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="150">150</option>
+              <option value="200">200</option>
+            </select>
+          </label>
           <button class="btn" type="submit">Add Medicine</button>
         </form>
       </div>
@@ -275,8 +325,15 @@
             </select>
           </label>
           <label>Quantity<input id="txQty" type="number" min="1" value="5" required /></label>
-          <label>Note<input id="txNote" placeholder="Sold to patient / restocked" /></label>
-          <label>Performed By<input id="txBy" placeholder="Pharmacist" /></label>
+          <label>Note
+            <select id="txNote">
+              <option value="Dispensed prescription">Dispensed prescription</option>
+              <option value="Counter sale">Counter sale</option>
+              <option value="Supplier restock">Supplier restock</option>
+              <option value="Damaged / expired removal">Damaged / expired removal</option>
+              <option value="Clinic transfer">Clinic transfer</option>
+            </select>
+          </label>
           <button class="btn" type="submit">Record</button>
         </form>
       </div>
@@ -299,10 +356,28 @@
     </section>
   </main>
 
+  <!-- SIGN IN MODAL -->
+  <div id="loginModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeLogin()">
+    <div class="modal">
+      <h2>Sign In to MediTrack</h2>
+      <p>Authenticate against Supabase (<code>/api/auth/login</code>) as Administrator or Pharmacist.</p>
+      <form class="stack" onsubmit="doLogin(event)">
+        <label>Username<input id="loginUser" required placeholder="admin" /></label>
+        <label>Password<input id="loginPass" type="password" required placeholder="••••••••" /></label>
+        <button class="btn" type="submit">Sign In</button>
+        <div class="quick-row">
+          <button type="button" class="btn ghost" onclick="fillDemo('admin')">Use Admin Demo</button>
+          <button type="button" class="btn ghost" onclick="fillDemo('pharmacist')">Use Pharmacist Demo</button>
+        </div>
+        <button type="button" class="btn ghost" onclick="closeLogin()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    let medicines = [], suppliers = [], batches = [];
+    let currentUser = JSON.parse(localStorage.getItem('meditrack_user') || 'null');
 
     document.querySelectorAll('.tab').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -313,6 +388,56 @@
       });
     });
 
+    function autoFillMedicine() {
+      const sel = document.getElementById('medName');
+      const opt = sel.options[sel.selectedIndex];
+      if (opt?.dataset.cat) document.getElementById('medCategory').value = opt.dataset.cat;
+      if (opt?.dataset.unit) document.getElementById('medUnit').value = opt.dataset.unit;
+    }
+
+    function renderUser() {
+      const chip = document.getElementById('userChip');
+      const btn = document.getElementById('signInBtn');
+      if (currentUser) {
+        document.getElementById('userLabel').textContent = currentUser.username;
+        document.getElementById('userRole').textContent = currentUser.role;
+        chip.classList.remove('hidden');
+        btn.classList.add('hidden');
+      } else {
+        chip.classList.add('hidden');
+        btn.classList.remove('hidden');
+      }
+    }
+
+    function openLogin() { document.getElementById('loginModal').classList.remove('hidden'); }
+    function closeLogin() { document.getElementById('loginModal').classList.add('hidden'); }
+    function fillDemo(user) {
+      document.getElementById('loginUser').value = user;
+      document.getElementById('loginPass').value = 'MediTrackDemo123!';
+    }
+    async function doLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ username: loginUser.value, password: loginPass.value })
+        });
+        currentUser = res;
+        localStorage.setItem('meditrack_user', JSON.stringify(res));
+        renderUser();
+        closeLogin();
+        toast(`Signed in as ${res.username} (${res.role})`);
+      } catch {
+        toast('Invalid username or password', true);
+      }
+    }
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('meditrack_user');
+      renderUser();
+      toast('Signed out');
+    }
+
     function toast(msg, isErr = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -322,10 +447,7 @@
     }
 
     async function api(url, opts = {}) {
-      const res = await fetch(url, {
-        headers: { 'Content-Type': 'application/json' },
-        ...opts
-      });
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
       if (!res.ok) {
         let msg = res.statusText;
         try { const err = await res.json(); msg = err.error || msg; } catch {}
@@ -358,7 +480,6 @@
           api('/api/transactions'),
           api('/api/alerts/low-stock')
         ]);
-        medicines = meds; suppliers = sups; batches = bats;
 
         document.getElementById('kMedicines').textContent = dash.totalMedicines;
         document.getElementById('kSuppliers').textContent = dash.totalSuppliers;
@@ -367,14 +488,13 @@
         document.getElementById('kNear').textContent = dash.nearExpiryBatchCount;
         document.getElementById('kLow').textContent = dash.lowStockMedicineCount;
 
-        const rtx = document.getElementById('recentTxBody');
-        rtx.innerHTML = dash.recentTransactions.length
+        document.getElementById('recentTxBody').innerHTML = dash.recentTransactions.length
           ? dash.recentTransactions.map(t => `<tr>
               <td>${esc(t.medicineName)}</td><td>${esc(t.batchNumber)}</td>
               <td><span class="badge ${t.type === 'StockIn' ? 'ok' : 'warn'}">${esc(t.type)}</span></td>
               <td>${t.quantity}</td><td>${esc(t.note)}</td><td>${new Date(t.createdAt).toLocaleString()}</td>
             </tr>`).join('')
-          : '<tr><td colspan="6" class="empty">No transactions yet. Add a supplier, medicine, and batch to get started.</td></tr>';
+          : '<tr><td colspan="6" class="empty">No transactions yet.</td></tr>';
 
         document.getElementById('medBody').innerHTML = meds.length
           ? meds.map(m => `<tr>
@@ -437,9 +557,7 @@
             reorderLevel: Number(medReorder.value)
           })
         });
-        e.target.reset();
-        medReorder.value = 20;
-        toast('Medicine added');
+        toast(`Added ${medName.value}`);
         loadAll();
       } catch (err) { toast(err.message, true); }
     }
@@ -455,10 +573,7 @@
         await api('/api/suppliers', {
           method: 'POST',
           body: JSON.stringify({
-            name: supName.value,
-            contactName: supContact.value,
-            phone: supPhone.value,
-            email: supEmail.value
+            name: supName.value, contactName: supContact.value, phone: supPhone.value, email: supEmail.value
           })
         });
         e.target.reset();
@@ -501,15 +616,15 @@
             type: txType.value,
             quantity: Number(txQty.value),
             note: txNote.value,
-            performedBy: txBy.value
+            performedBy: currentUser ? currentUser.username : 'pharmacist'
           })
         });
-        e.target.reset();
         toast('Stock updated');
         loadAll();
       } catch (err) { toast(err.message, true); }
     }
 
+    renderUser();
     loadAll();
   </script>
 </body>
