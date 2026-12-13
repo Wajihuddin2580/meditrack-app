@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediTrack — Smart Pharmacy Inventory</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111a2e;
+      --panel-2: #17233d;
+      --border: #243354;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162447, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 18, 32, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #062112; font-size: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.2px; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); font-size: 12px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .dot.err { background: var(--danger); }
+    main { max-width: 1220px; margin: 0 auto; padding: 24px 20px 48px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi .val { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .kpi.warn .val { color: var(--warn); }
+    .kpi.danger .val { color: var(--danger); }
+    .kpi.ok .val { color: var(--accent); }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tab.active {
+      background: var(--accent-2);
+      color: #061826;
+      border-color: var(--accent-2);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 16px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+    button.btn {
+      background: var(--accent);
+      color: #052110;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.btn.danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 12px; }
+    button.btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge.ok { background: rgba(34,197,94,0.16); color: #4ade80; }
+    .badge.warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge.danger { background: rgba(239,68,68,0.18); color: #f87171; }
+    .hidden { display: none; }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px;
+      background: var(--panel-2); border: 1px solid var(--accent);
+      color: var(--text); padding: 12px 16px; border-radius: 10px;
+      font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .toast.err { border-color: var(--danger); }
+    .empty { color: var(--muted); padding: 18px 0; text-align: center; font-size: 13px; }
+    .links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .links a { color: var(--accent-2); font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">+</div>
+      <div>
+        <h1>MediTrack</h1>
+        <p>Smart Pharmacy Inventory &amp; Expiry Management System</p>
+      </div>
+    </div>
+    <div class="links">
+      <button class="btn ghost" onclick="loadAll()">Refresh</button>
+      <div class="status-pill">
+        <span id="dbDot" class="dot"></span>
+        <span id="dbText">Checking DB...</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis">
+      <div class="kpi ok"><div class="label">Total Medicines</div><div class="val" id="kMedicines">-</div></div>
+      <div class="kpi"><div class="label">Suppliers</div><div class="val" id="kSuppliers">-</div></div>
+      <div class="kpi"><div class="label">Total Stock Units</div><div class="val" id="kUnits">-</div></div>
+      <div class="kpi danger"><div class="label">Expired Batches</div><div class="val" id="kExpired">-</div></div>
+      <div class="kpi warn"><div class="label">Near-Expiry (30d)</div><div class="val" id="kNear">-</div></div>
+      <div class="kpi danger"><div class="label">Low-Stock Alerts</div><div class="val" id="kLow">-</div></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="medicines">Medicines</button>
+      <button class="tab" data-tab="suppliers">Suppliers</button>
+      <button class="tab" data-tab="batches">Batches &amp; Expiry</button>
+      <button class="tab" data-tab="transactions">Stock In / Out</button>
+      <button class="tab" data-tab="alerts">Low-Stock Alerts</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="card">
+      <h2>Recent Stock Activity</h2>
+      <table>
+        <thead><tr><th>Medicine</th><th>Batch</th><th>Type</th><th>Qty</th><th>Note</th><th>Time</th></tr></thead>
+        <tbody id="recentTxBody"></tbody>
+      </table>
+    </section>
+
+    <!-- MEDICINES -->
+    <section id="tab-medicines" class="hidden">
+      <div class="card">
+        <h2>Add Medicine</h2>
+        <form class="form-grid" onsubmit="addMedicine(event)">
+          <label>Name<input id="medName" required placeholder="Paracetamol 500mg" /></label>
+          <label>Category<input id="medCategory" required placeholder="Analgesic" /></label>
+          <label>Unit<input id="medUnit" required placeholder="Box" /></label>
+          <label>Reorder Level<input id="medReorder" type="number" min="0" value="20" required /></label>
+          <button class="btn" type="submit">Add Medicine</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Medicine Catalog</h2>
+        <table>
+          <thead><tr><th>Name</th><th>Category</th><th>Unit</th><th>Total Stock</th><th>Reorder</th><th>Status</th><th></th></tr></thead>
+          <tbody id="medBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SUPPLIERS -->
+    <section id="tab-suppliers" class="hidden">
+      <div class="card">
+        <h2>Add Supplier</h2>
+        <form class="form-grid" onsubmit="addSupplier(event)">
+          <label>Name<input id="supName" required placeholder="HealthCorp Pharma" /></label>
+          <label>Contact<input id="supContact" placeholder="Ali Khan" /></label>
+          <label>Phone<input id="supPhone" placeholder="+92 300 0000000" /></label>
+          <label>Email<input id="supEmail" type="email" placeholder="orders@healthcorp.pk" /></label>
+          <button class="btn" type="submit">Add Supplier</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Suppliers</h2>
+        <table>
+          <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th></th></tr></thead>
+          <tbody id="supBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BATCHES -->
+    <section id="tab-batches" class="hidden">
+      <div class="card">
+        <h2>Add Medicine Batch</h2>
+        <form class="form-grid" onsubmit="addBatch(event)">
+          <label>Medicine<select id="batchMed" required></select></label>
+          <label>Supplier<select id="batchSup" required></select></label>
+          <label>Batch #<input id="batchNo" required placeholder="B-2026-001" /></label>
+          <label>Quantity<input id="batchQty" type="number" min="0" value="50" required /></label>
+          <label>Expiry Date<input id="batchExp" type="date" required /></label>
+          <button class="btn" type="submit">Add Batch</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>All Batches &amp; Expiry Status</h2>
+        <table>
+          <thead><tr><th>Medicine</th><th>Supplier</th><th>Batch #</th><th>Qty</th><th>Expiry</th><th>Status</th></tr></thead>
+          <tbody id="batchBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section id="tab-transactions" class="hidden">
+      <div class="card">
+        <h2>Record Stock-In / Stock-Out</h2>
+        <form class="form-grid" onsubmit="addTx(event)">
+          <label>Batch<select id="txBatch" required></select></label>
+          <label>Type
+            <select id="txType">
+              <option value="StockIn">StockIn</option>
+              <option value="StockOut">StockOut</option>
+            </select>
+          </label>
+          <label>Quantity<input id="txQty" type="number" min="1" value="5" required /></label>
+          <label>Note<input id="txNote" placeholder="Sold to patient / restocked" /></label>
+          <label>Performed By<input id="txBy" placeholder="Pharmacist" /></label>
+          <button class="btn" type="submit">Record</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Transaction History</h2>
+        <table>
+          <thead><tr><th>Medicine</th><th>Batch</th><th>Type</th><th>Qty</th><th>By</th><th>Note</th><th>Date</th></tr></thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section id="tab-alerts" class="hidden card">
+      <h2>Low-Stock Alerts</h2>
+      <table>
+        <thead><tr><th>Medicine</th><th>Category</th><th>Total Quantity</th><th>Reorder Level</th><th>Status</th></tr></thead>
+        <tbody id="alertBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let medicines = [], suppliers = [], batches = [];
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast' + (isErr ? ' err' : '');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts
+      });
+      if (!res.ok) {
+        let msg = res.statusText;
+        try { const err = await res.json(); msg = err.error || msg; } catch {}
+        throw new Error(msg);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function loadAll() {
+      try {
+        const ready = await api('/health/ready');
+        document.getElementById('dbDot').className = 'dot';
+        document.getElementById('dbText').textContent = 'Supabase: ' + ready.database;
+      } catch {
+        document.getElementById('dbDot').className = 'dot err';
+        document.getElementById('dbText').textContent = 'Database disconnected';
+      }
+
+      try {
+        const [dash, meds, sups, bats, txs, alerts] = await Promise.all([
+          api('/api/dashboard'),
+          api('/api/medicines'),
+          api('/api/suppliers'),
+          api('/api/batches'),
+          api('/api/transactions'),
+          api('/api/alerts/low-stock')
+        ]);
+        medicines = meds; suppliers = sups; batches = bats;
+
+        document.getElementById('kMedicines').textContent = dash.totalMedicines;
+        document.getElementById('kSuppliers').textContent = dash.totalSuppliers;
+        document.getElementById('kUnits').textContent = dash.totalStockUnits;
+        document.getElementById('kExpired').textContent = dash.expiredBatchCount;
+        document.getElementById('kNear').textContent = dash.nearExpiryBatchCount;
+        document.getElementById('kLow').textContent = dash.lowStockMedicineCount;
+
+        const rtx = document.getElementById('recentTxBody');
+        rtx.innerHTML = dash.recentTransactions.length
+          ? dash.recentTransactions.map(t => `<tr>
+              <td>${esc(t.medicineName)}</td><td>${esc(t.batchNumber)}</td>
+              <td><span class="badge ${t.type === 'StockIn' ? 'ok' : 'warn'}">${esc(t.type)}</span></td>
+              <td>${t.quantity}</td><td>${esc(t.note)}</td><td>${new Date(t.createdAt).toLocaleString()}</td>
+            </tr>`).join('')
+          : '<tr><td colspan="6" class="empty">No transactions yet. Add a supplier, medicine, and batch to get started.</td></tr>';
+
+        document.getElementById('medBody').innerHTML = meds.length
+          ? meds.map(m => `<tr>
+              <td>${esc(m.name)}</td><td>${esc(m.category)}</td><td>${esc(m.unitOfMeasure)}</td>
+              <td>${m.totalQuantity}</td><td>${m.reorderLevel}</td>
+              <td><span class="badge ${m.isLowStock ? 'danger' : 'ok'}">${m.isLowStock ? 'Low Stock' : 'In Stock'}</span></td>
+              <td><button class="btn danger" onclick="delMedicine(${m.id})">Delete</button></td>
+            </tr>`).join('')
+          : '<tr><td colspan="7" class="empty">No medicines yet.</td></tr>';
+
+        document.getElementById('supBody').innerHTML = sups.length
+          ? sups.map(s => `<tr>
+              <td>${esc(s.name)}</td><td>${esc(s.contactName)}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td>
+              <td><button class="btn danger" onclick="delSupplier(${s.id})">Delete</button></td>
+            </tr>`).join('')
+          : '<tr><td colspan="5" class="empty">No suppliers yet.</td></tr>';
+
+        document.getElementById('batchBody').innerHTML = bats.length
+          ? bats.map(b => `<tr>
+              <td>${esc(b.medicineName)}</td><td>${esc(b.supplierName)}</td><td>${esc(b.batchNumber)}</td>
+              <td>${b.quantity}</td><td>${esc(b.expiryDate)}</td>
+              <td><span class="badge ${b.status === 'Expired' ? 'danger' : b.status === 'NearExpiry' ? 'warn' : 'ok'}">${esc(b.status)}</span></td>
+            </tr>`).join('')
+          : '<tr><td colspan="6" class="empty">No batches yet.</td></tr>';
+
+        document.getElementById('txBody').innerHTML = txs.length
+          ? txs.map(t => `<tr>
+              <td>${esc(t.medicineName)}</td><td>${esc(t.batchNumber)}</td>
+              <td><span class="badge ${t.type === 'StockIn' ? 'ok' : 'warn'}">${esc(t.type)}</span></td>
+              <td>${t.quantity}</td><td>${esc(t.performedBy)}</td><td>${esc(t.note)}</td>
+              <td>${new Date(t.createdAt).toLocaleString()}</td>
+            </tr>`).join('')
+          : '<tr><td colspan="7" class="empty">No transactions yet.</td></tr>';
+
+        document.getElementById('alertBody').innerHTML = alerts.length
+          ? alerts.map(a => `<tr>
+              <td>${esc(a.name)}</td><td>${esc(a.category)}</td>
+              <td>${a.totalQuantity}</td><td>${a.reorderLevel}</td>
+              <td><span class="badge danger">Low Stock</span></td>
+            </tr>`).join('')
+          : '<tr><td colspan="5" class="empty">All medicines are above their reorder level.</td></tr>';
+
+        document.getElementById('batchMed').innerHTML = meds.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+        document.getElementById('batchSup').innerHTML = sups.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+        document.getElementById('txBatch').innerHTML = bats.map(b => `<option value="${b.id}">${esc(b.medicineName)} — ${esc(b.batchNumber)} (Qty: ${b.quantity})</option>`).join('');
+      } catch (e) {
+        toast('Error loading data: ' + e.message, true);
+      }
+    }
+
+    async function addMedicine(e) {
+      e.preventDefault();
+      try {
+        await api('/api/medicines', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: medName.value,
+            category: medCategory.value,
+            unitOfMeasure: medUnit.value,
+            reorderLevel: Number(medReorder.value)
+          })
+        });
+        e.target.reset();
+        medReorder.value = 20;
+        toast('Medicine added');
+        loadAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function delMedicine(id) {
+      try { await api('/api/medicines/' + id, { method: 'DELETE' }); toast('Medicine deleted'); loadAll(); }
+      catch (err) { toast(err.message, true); }
+    }
+
+    async function addSupplier(e) {
+      e.preventDefault();
+      try {
+        await api('/api/suppliers', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: supName.value,
+            contactName: supContact.value,
+            phone: supPhone.value,
+            email: supEmail.value
+          })
+        });
+        e.target.reset();
+        toast('Supplier added');
+        loadAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function delSupplier(id) {
+      try { await api('/api/suppliers/' + id, { method: 'DELETE' }); toast('Supplier deleted'); loadAll(); }
+      catch (err) { toast(err.message, true); }
+    }
+
+    async function addBatch(e) {
+      e.preventDefault();
+      try {
+        await api('/api/batches', {
+          method: 'POST',
+          body: JSON.stringify({
+            medicineId: Number(batchMed.value),
+            supplierId: Number(batchSup.value),
+            batchNumber: batchNo.value,
+            quantity: Number(batchQty.value),
+            expiryDate: batchExp.value
+          })
+        });
+        e.target.reset();
+        toast('Batch added');
+        loadAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function addTx(e) {
+      e.preventDefault();
+      try {
+        await api('/api/transactions', {
+          method: 'POST',
+          body: JSON.stringify({
+            batchId: Number(txBatch.value),
+            type: txType.value,
+            quantity: Number(txQty.value),
+            note: txNote.value,
+            performedBy: txBy.value
+          })
+        });
+        e.target.reset();
+        toast('Stock updated');
+        loadAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>

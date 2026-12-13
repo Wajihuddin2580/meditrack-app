@@ -39,6 +39,8 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 app.UseCors();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 if (app.Environment.IsDevelopment())
 {
@@ -168,7 +170,7 @@ app.MapGet("/metrics", () =>
     return Results.Text(body, "text/plain; version=0.0.4");
 });
 
-app.MapGet("/", () => Results.Ok(new
+app.MapGet("/api", () => Results.Ok(new
 {
     name = "MediTrack API",
     description = "Smart Pharmacy Inventory & Expiry Management System",
