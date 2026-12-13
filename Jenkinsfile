@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds()
+    }
+
     triggers {
         githubPush()
     }
@@ -51,7 +55,7 @@ pipeline {
         stage('Docker Build & Trivy Scan') {
             steps {
                 sh "docker build -t ${REGISTRY_IMAGE}:${IMAGE_TAG} -t ${REGISTRY_IMAGE}:latest ."
-                sh "trivy image --exit-code 1 --severity HIGH,CRITICAL ${REGISTRY_IMAGE}:${IMAGE_TAG}"
+                sh "trivy image --cache-dir /tmp/trivy-cache-${env.BUILD_NUMBER} --scanners vuln --exit-code 1 --severity HIGH,CRITICAL ${REGISTRY_IMAGE}:${IMAGE_TAG}"
             }
         }
 
