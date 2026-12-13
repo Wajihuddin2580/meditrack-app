@@ -1,0 +1,11 @@
+@MediTrack.Api_HostAddress = http://localhost:5072
+
+GET {{MediTrack.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{MediTrack.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
